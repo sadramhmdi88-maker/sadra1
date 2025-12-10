@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fa">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>اسمورف بک ｜ فروشگاه کلاه</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body dir="rtl">
+  <div class="wrap">
+    <header>
+      <div class="logo">
+        <div class="mark">SB</div>
+        <div>
+          <div style="font-weight:700">اسمورف بک</div>
+          <div style="font-size:12px;color:var(--muted)">کلاه‌های منتخب - کیفیت لوکس</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#">خانه</a>
+        <a href="#products">محصولات</a>
+        <a href="#blog">بلاگ</a>
+        <a href="#contact">تماس</a>
+        <button class="btn cart-btn" id="open-cart">🛒 سبد <span class="cart-count" id="cart-count">0</span></button>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="panel">
+        <h1>کلاه‌هایی با طراحی مینیمال و کیفیت برتر</h1>
+        <p>مجموعه‌ای از کلاه‌های دست‌چین‌شده با جنس‌های ممتاز. هر کلاه بسته‌بندی لوکس دارد و آماده ارسال است.</p>
+        <a class="cta" href="#products">مشاهده محصولات</a>
+        <div style="margin-top:18px;color:var(--muted);font-size:13px">ارسال رایگان برای سفارش بالای ۳۰۰ هزار تومان</div>
+      </div>
+    </section>
+
+    <section id="products">
+      <h2 style="margin:0 0 12px">محصولات منتخب</h2>
+      <div class="grid" id="product-grid"></div>
+    </section>
+
+    <footer>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div>© 2025 اسمورف بک — همه حقوق محفوظ است</div>
+        <div style="color:var(--muted)">طراح سایت: صدرا محمدی</div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="overlay" id="cart-overlay">
+    <div class="modal">
+      <button class="close" id="close-cart">✖</button>
+      <h3>🛍 سبد خرید</h3>
+      <ul id="cart-items"></ul>
+      <div style="margin-top:12px;font-weight:700">مجموع: <span id="cart-total">۰</span> تومان</div>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      {id:1,name:"کلاه مشکی کلاسیک",price:250000,sizes:["M","L","XL"]},
+      {id:2,name:"کلاه سفید اسپرت",price:320000,sizes:["فری سایز"]},
+      {id:3,name:"کلاه آبی مینیمال",price:280000,sizes:["S","M","L"]}
+    ];
+
+    const grid = document.getElementById("product-grid");
+    const cartOverlay = document.getElementById("cart-overlay");
+    const cartItems = document.getElementById("cart-items");
+    const cartTotal = document.getElementById("cart-total");
+    const cartCount = document.getElementById("cart-count");
+
+    let cart = [];
+    products.forEach(p=>{
+      const card=document.createElement("div");
+      card.className="card";
+      let sizeOptions = p.sizes.map(s=>`<option value="${s}">${s}</option>`).join("");
+      card.innerHTML=`
+        <div class="meta">
+          <h3>${p.name}</h3>
+          <div class="price">${p.price.toLocaleString()} تومان</div>
+        </div>
+        <label style="display:block;margin:8px 0;color:#bdbdbf;font-size:14px">سایز:
+          <select id="size-${p.id}" style="padding:6px 8px;border-radius:6px;margin-right:6px">
+            ${sizeOptions}
+          </select>
+        </label>
+        <button class="btn primary" onclick="addToCart(${p.id})">افزودن به سبد</button>
+      `;
+      grid.appendChild(card);
+    });
+
+    window.addToCart=function(id){
+      const item=products.find(p=>p.id===id);
+      const sizeSelect=document.getElementById("size-"+id);
+      const selectedSize=sizeSelect ? sizeSelect.value : "نامشخص";
+      cart.push({...item,selectedSize});
+      updateCart();
+    }
+
+    function updateCart(){
+      cartItems.innerHTML="";
+      let total=0;
+      cart.forEach((item)=>{
+        total+=item.price;
+        const li=document.createElement("li");
+        li.textContent=`${item.name} (سایز: ${item.selectedSize}) - ${item.price.toLocaleString()} تومان`;
+        cartItems.appendChild(li);
+      });
+      cartTotal.textContent=total.toLocaleString();
+      cartCount.textContent=cart.length;
+    }
+
+    document.getElementById("open-cart").onclick=()=>cartOverlay.style.display="flex";
+    document.getElementById("close-cart").onclick=()=>cartOverlay.style.display="none";
+  </script>
+</body>
+</html>
